@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Documentation | Raffle-35th System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+        code { font-family: 'Fira Code', monospace; }
+        .mermaid { background: #1e293b; padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .code-block { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; margin-bottom: 24px; }
+        .sidebar { background: #1e293b; border-right: 1px solid #334155; }
+        .nav-link { transition: all 0.2s; }
+        .nav-link:hover { color: #38bdf8; background: #334155; }
+        h1, h2, h3 { color: #f8fafc; font-weight: 700; }
+        .accent { color: #38bdf8; }
+    </style>
+</head>
+<body class="flex">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 h-screen sticky top-0 sidebar p-6 hidden lg:block">
+        <h2 class="text-xl mb-8 accent">Raffle-35th <span class="text-white">v1.0</span></h2>
+        <nav class="space-y-4">
+            <a href="#overview" class="block nav-link p-2 rounded">Overview</a>
+            <a href="#architecture" class="block nav-link p-2 rounded">Architecture</a>
+            <a href="#database" class="block nav-link p-2 rounded">Database Schema</a>
+            <a href="#api" class="block nav-link p-2 rounded">API Reference</a>
+            <a href="#drawing-logic" class="block nav-link p-2 rounded">Drawing Algorithm</a>
+            <a href="#ui-tech" class="block nav-link p-2 rounded">UI Technologies</a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-8 lg:p-16 max-w-5xl mx-auto">
+        <section id="overview" class="mb-16">
+            <h1 class="text-4xl mb-4">Developer Documentation</h1>
+            <p class="text-lg text-slate-400">Comprehensive technical guide for the Raffle-35th system, a modern raffle application built with PHP and modern front-end libraries.</p>
+        </section>
+
+        <section id="architecture" class="mb-16">
+            <h2 class="text-2xl mb-6 border-b border-slate-700 pb-2">System Architecture</h2>
+            <div class="mermaid">
+                graph TD
+                    Admin[Admin Controller] -->|AJAX| API[api.php]
+                    API -->|SQL| DB[(SQL Server)]
+                    API -->|Read/Write| State[raffle_state.json]
+                    Display[Live Display] -->|Poling| API
+                    CSV[raffle_template.csv] -->|Upload| API
+            </div>
+        </section>
+
+        <section id="database" class="mb-16">
+            <h2 class="text-2xl mb-6 border-b border-slate-700 pb-2">Database Schema</h2>
+            <p class="mb-4">The system uses three primary tables in the <code>LRNPH_EVENTS</code> database.</p>
+            
+            <h3 class="text-xl mb-4">1. raffle_prizes</h3>
+            <p class="text-slate-400 mb-2">Stores information about prizes, stock, and drawing weights.</p>
+            <div class="code-block">
+<pre><code>CREATE TABLE [LRNPH_EVENTS].[dbo].[raffle_prizes] (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    title NVARCHAR(255),
+    subtitle NVARCHAR(255),
+    winners_count INT,
+    total_inventory INT,
+    simultaneous_winners INT,
+    allow_repeat_wins BIT,
+    weight_production FLOAT DEFAULT 1.0,
+    weight_it FLOAT DEFAULT 1.0,
+    weight_office FLOAT DEFAULT 1.0,
+    prize NVARCHAR(255),
+    prize_type NVARCHAR(50),
+    sort_order INT
+);</code></pre>
+            </div>
+
+            <h3 class="text-xl mb-4">2. raffle_winners</h3>
+            <p class="text-slate-400 mb-2">Records all winning entries.</p>
+            <div class="code-block">
+<pre><code>CREATE TABLE [LRNPH_EVENTS].[dbo].[raffle_winners] (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    biometrics_id NVARCHAR(50),
+    name NVARCHAR(255),
+    department NVARCHAR(100),
+    prize_won NVARCHAR(255),
+    won_at DATETIME DEFAULT GETDATE()
+);</code></pre>
+            </div>
+        </section>
+
+        <section id="api" class="mb-16">
+            <h2 class="text-2xl mb-6 border-b border-slate-700 pb-2">Back-end API Reference</h2>
+            <p class="mb-4 text-slate-400">The <code>api.php</code> script acts as a unified controller handling POST requests with an <code>action</code> parameter.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div class="bg-slate-800 p-4 rounded-lg">
+                    <strong class="accent">draw_winner</strong>
+                    <p class="text-sm text-slate-400 mt-1">Executes the weighted drawing algorithm for a specific round.</p>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-lg">
+                    <strong class="accent">save_round</strong>
+                    <p class="text-sm text-slate-400 mt-1">Saves or updates prize information and weights.</p>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-lg">
+                    <strong class="accent">reset_lottery</strong>
+                    <p class="text-sm text-slate-400 mt-1">Truncates winners table and resets all prize counts.</p>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-lg">
+                    <strong class="accent">upload_csv</strong>
+                    <p class="text-sm text-slate-400 mt-1">Parses participant data and saves to <code>raffle_participants_csv.json</code>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="drawing-logic" class="mb-16">
+            <h2 class="text-2xl mb-6 border-b border-slate-700 pb-2">Weighted Drawing Algorithm</h2>
+            <p class="mb-6">The system implements a custom weighted drawing process to adjust winning probabilities by department.</p>
+            
+            <h3 class="text-xl mb-4">Process Flow</h3>
+            <div class="mermaid">
+                sequenceDiagram
+                    participant Admin
+                    participant API
+                    participant DB
+                    Admin->>API: action=draw_winner&round_id=X
+                    API->>DB: Fetch prize round info & weights
+                    API->>DB: Fetch eligible participants
+                    loop Selection
+                        API->>API: Calculate total weight based on departments
+                        API->>API: Generate random number (0 to totalWeight)
+                        API->>API: Select participant matching range
+                    end
+                    API->>DB: Insert into raffle_winners
+                    API->>DB: Decrement prize count
+                    API-->>Admin: Success + Winner Data
+            </div>
+
+            <h3 class="text-xl mb-4 mt-8">Code Implementation</h3>
+            <div class="code-block">
+<pre><code>// Weighted Draw Logic Snippet from api.php
+$totalWeight = 0;
+foreach ($tempPool as $p) {
+    $cat = get_department_category($p['department'] ?? '');
+    $totalWeight += $weights[$cat];
+}
+
+$r = (mt_rand() / mt_getrandmax()) * $totalWeight;
+$acc = 0;
+$pickedKey = null;
+foreach ($tempPool as $k => $p) {
+    $cat = get_department_category($p['department'] ?? '');
+    $acc += $weights[$cat];
+    if ($r <= $acc) {
+        $pickedKey = $k;
+        break;
+    }
+}</code></pre>
+            </div>
+        </section>
+
+        <section id="ui-tech" class="mb-16">
+            <h2 class="text-2xl mb-6 border-b border-slate-700 pb-2">Front-end & Visuals</h2>
+            <p class="mb-4">The application utilizes several libraries for a premium, high-performance visual experience.</p>
+            <ul class="list-disc list-inside space-y-4 text-slate-400">
+                <li><strong class="text-white">Tailwind CSS</strong>: Utility-first styling for consistent design.</li>
+                <li><strong class="text-white">GSAP (GreenSock)</strong>: High-performance animations for UI transitions and reveal effects.</li>
+                <li><strong class="text-white">Three.js</strong>: 3D particle systems used in the <code>display2.php</code> celebration view.</li>
+                <li><strong class="text-white">Canvas Confetti</strong>: Instant visual feedback for winner announcements.</li>
+            </ul>
+        </section>
+
+        <footer class="text-center text-slate-500 border-t border-slate-800 pt-8 mt-16">
+            <p>© 2026 Raffle-35th Tech Team. All rights reserved.</p>
+        </footer>
+    </main>
+</body>
+</html>

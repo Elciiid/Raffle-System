@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Guideline | Raffle-35th System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .step-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            transition: transform 0.2s;
+        }
+
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .step-number {
+            background: #3b82f6;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .tip-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 16px;
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+
+        .warning-box {
+            background: #fff7ed;
+            border-left: 4px solid #f97316;
+            padding: 16px;
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+
+<body class="py-12 px-6">
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-16">
+            <div class="flex justify-center mb-6">
+                <div class="bg-blue-600 text-white p-4 rounded-2xl shadow-lg">
+                    <i class="fas fa-ticket-alt text-3xl"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-4">Raffle-35th User Guideline</h1>
+            <p class="text-lg text-slate-500">A step-by-step guide for administrators to manage and operate the raffle
+                event.</p>
+        </header>
+
+        <!-- Step 1 -->
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h2 class="text-2xl font-bold mb-4">Participant Preparation</h2>
+            <p class="text-slate-600 mb-4">Ensure your list of participants is ready for the draw. You can use the
+                master database list, attendance logs, or import a custom list via CSV.</p>
+            <div class="tip-box">
+                <p class="text-sm font-semibold text-blue-800"><i class="fas fa-info-circle mr-2"></i> Pro Tip</p>
+                <p class="text-sm text-blue-700">Use the <strong>raffle_template.csv</strong> provided in the system to
+                    ensure your data matches the required format (ID, Name, Department).</p>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h2 class="text-2xl font-bold mb-4">Prize Catalog Setup</h2>
+            <p class="text-slate-600 mb-4">Navigate to the <strong>Raffle Controller</strong> dashboard. Here you can
+                add, edit, or remove prize rounds.</p>
+            <ul class="list-disc list-inside space-y-2 text-slate-600 mb-4">
+                <li><strong class="text-slate-900">Add Item:</strong> Use the "New Catalog Item" button to create a new
+                    prize.</li>
+                <li><strong class="text-slate-900">Set Quota:</strong> Specify the total number of units available for
+                    each prize.</li>
+                <li><strong class="text-slate-900">Draw Speed:</strong> Define how many winners are revealed at once
+                    (Simultaneous Winners).</li>
+            </ul>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h2 class="text-2xl font-bold mb-4">Operating the Draw</h2>
+            <p class="text-slate-600 mb-4">Once setup is complete, you are ready for the live event.</p>
+            <div class="space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="bg-slate-100 p-3 rounded-lg text-slate-700 font-bold">A</div>
+                    <div>
+                        <p class="font-bold">Open Display Screen</p>
+                        <p class="text-sm text-slate-500">Click "View Display" to open the grand showcase screen on your
+                            secondary monitor or projector.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="bg-slate-100 p-3 rounded-lg text-slate-700 font-bold">B</div>
+                    <div>
+                        <p class="font-bold">Initiate Draw</p>
+                        <p class="text-sm text-slate-500">Select the prize round and click "Authorize Draw". The system
+                            will process the selection silently.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="bg-slate-100 p-3 rounded-lg text-slate-700 font-bold">C</div>
+                    <div>
+                        <p class="font-bold">Live Reveal</p>
+                        <p class="text-sm text-slate-500">The Display Screen will automatically transition from idle to
+                            the "Scanning" animation and reveal winners with a celebration effect.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="warning-box mb-16">
+            <p class="text-sm font-bold text-orange-800"><i class="fas fa-exclamation-triangle mr-2"></i> Caution: Reset
+                Session</p>
+            <p class="text-sm text-orange-700">The "Reset Session" button will clear <strong>ALL</strong> winning
+                history and restore all prize inventories. Only use this if you want to restart the whole event from
+                scratch.</p>
+        </div>
+
+        <footer class="text-center text-slate-400 pb-12">
+            <p>© 2026 Raffle-35th Event Team. All rights reserved.</p>
+        </footer>
+    </div>
+</body>
+
+</html>

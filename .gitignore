@@ -1,0 +1,6 @@
+db_config.php
+raffle_state.json
+raffle_participants_csv.json
+.DS_Store
+node_modules/
+.env
