@@ -1,11 +1,11 @@
 <?php
 // Raffle-35th/index.php - Raffle Controller with Modern Clean Tech Store Aesthetic
-session_start();
-require_once 'db_config.php';
+require_once __DIR__ . '/connection/database.php';
+// session_start() handled inside database.php
 
 // Simple login check (mimicking parent logic)
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
-    header("Location: ../login.php");
+    header("Location: /login.php");
     exit;
 }
 

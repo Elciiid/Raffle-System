@@ -1,0 +1,12 @@
+{
+    "version": 2,
+    "regions": ["sin1"],
+    "builds": [
+        { "src": "**/*.php", "use": "vercel-php@0.7.2" }
+    ],
+    "routes": [
+        { "src": "^/raffle_template.csv$", "dest": "/raffle_template.csv" },
+        { "src": "^/$", "dest": "/index.php" },
+        { "src": "/(.*)", "dest": "/$1" }
+    ]
+}

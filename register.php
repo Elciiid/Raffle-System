@@ -1,6 +1,7 @@
 <?php
 // Raffle-35th/register.php - Tech Store Aesthetic Registration
-require_once 'db_config.php';
+require_once __DIR__ . '/connection/database.php';
+// session_start() handled inside database.php
 
 $message = '';
 $status = '';

@@ -1,5 +1,5 @@
 <?php
-require_once 'db_config.php';
+require_once __DIR__ . '/connection/database.php';
 // Note: We don't strictly need PHP here for the view, but we keep it for potential session checks or config includes
 ?>
 <!DOCTYPE html>

@@ -1,44 +1,35 @@
 <?php
-session_start();
-require_once 'db_config.php';
+require_once __DIR__ . '/connection/database.php';
+// session_start() handled inside database.php
 
 $error = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $biometricsId = $_POST['biometrics_id'] ?? '';
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
 
-    if (!empty($biometricsId)) {
-        $conn = getDbConnection();
-        if ($conn) {
-            // Secure query to get employee and department
-            $sql = "SELECT Department, CONCAT(FirstName, ' ', LastName) as Name FROM [LRNPH_OJT].[dbo].[lrn_master_list] WHERE biometricsID = ?";
-            $params = array($biometricsId);
-            $stmt = sqlsrv_query($conn, $sql, $params);
+    if (!empty($username) && !empty($password)) {
+        try {
+            // Using PDO from database.php
+            $stmt = $conn->prepare("SELECT * FROM raffle_app_users WHERE LOWER(username) = LOWER(?)");
+            $stmt->execute([$username]);
+            $user = $stmt->fetch();
 
-            if ($stmt && sqlsrv_has_rows($stmt)) {
-                $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
-                $dept = $row['Department'];
-
-                // Check Department Requirement
-                // Matches database value: 'Information Technology Department - LRN'
-                $validDept = 'Information Technology Department - LRN';
-                if (trim($dept) === $validDept) {
-                    $_SESSION['is_admin'] = true;
-                    $_SESSION['user_name'] = $row['Name'];
-                    header("Location: index2.php");
-                    exit;
-                } else {
-                    $error = "Access Denied. Contact IT Team for technical purposes.";
-                }
+            if ($user && password_verify($password, $user['password'])) {
+                $_SESSION['is_admin'] = true;
+                $_SESSION['user_id'] = $user['user_id'];
+                $_SESSION['user_name'] = $user['full_name'];
+                $_SESSION['role'] = $user['role'];
+                header("Location: /index2.php");
+                exit;
             } else {
-                $error = "User not found.";
+                $error = "Authentication failed. Invalid credentials.";
             }
-            closeDbConnection($conn);
-        } else {
-            $error = "Database connection failed.";
+        } catch (PDOException $e) {
+            $error = "System Error: " . $e->getMessage();
         }
     } else {
-        $error = "Please enter your ID.";
+        $error = "Please enter both username and password.";
     }
 }
 ?>
@@ -202,24 +193,38 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <form method="POST" class="space-y-6">
             <div class="space-y-2">
                 <label class="block text-[10px] font-bold uppercase text-gray-500 tracking-widest font-tenor">
-                    Authorized Personnel ID
+                    Username
                 </label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <i class="fas fa-user-lock text-gold-primary"></i>
+                        <i class="fas fa-user text-gold-primary"></i>
                     </div>
-                    <input type="password" name="biometrics_id"
+                    <input type="text" name="username"
                         class="input-gold w-full pl-12 pr-4 py-4 rounded-xl text-lg font-bold placeholder-gray-600"
-                        placeholder="Enter Admin ID" required>
+                        placeholder="Admin Username" required>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-[10px] font-bold uppercase text-gray-500 tracking-widest font-tenor">
+                    Access Key
+                </label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gold-primary"></i>
+                    </div>
+                    <input type="password" name="password"
+                        class="input-gold w-full pl-12 pr-4 py-4 rounded-xl text-lg font-bold placeholder-gray-600"
+                        placeholder="••••••••" required>
                 </div>
             </div>
 
             <button type="submit" class="btn-premium w-full py-4 rounded-xl uppercase shadow-lg text-sm font-tenor">
-                Authenticate Access
+                Authorize Access
             </button>
         </form>
     </div>
 
 </body>
 
-</html>
+</html>

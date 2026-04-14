@@ -1,16 +1,15 @@
 <?php
 // Raffle-35th/index2.php - Raffle Controller with Grand Celebration Aesthetic
-session_start();
-require_once 'db_config.php';
+require_once __DIR__ . '/connection/database.php';
+// session_start() handled inside database.php
 
 // Simple login check (mimicking parent logic)
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
-    header("Location: login.php");
+    header("Location: /login.php");
     exit;
 }
 
-$stateFile = 'raffle_state.json';
-$state = file_exists($stateFile) ? json_decode(file_get_contents($stateFile), true) : [];
+$state = get_raffle_state();
 $isDrawing = $state['is_drawing'] ?? false;
 $source = $state['participant_source'] ?? 'master';
 
@@ -349,6 +348,9 @@ if ($wonCount < 0)
                     <button class="premium-btn px-6 py-3 rounded-full text-[10px]" onclick="showWinnersModal()">
                         <i class="fas fa-trophy mr-2"></i> View Raffle Winners
                     </button>
+                    <button class="premium-btn px-6 py-3 rounded-full text-[10px]" onclick="window.open('display2.php', '_blank')">
+                        <i class="fas fa-desktop mr-2"></i> Showcase Display
+                    </button>
                     <button class="premium-btn px-6 py-3 rounded-full text-[10px] <?= $isDrawing ? '' : 'hidden' ?>"
                         id="revealCloseBtn" onclick="closeRemoteReveal()">
                         <i class="fas fa-eye-slash mr-2"></i> Close Display Reveal
@@ -377,48 +379,6 @@ if ($wonCount < 0)
                         </div>
                     </div>
 
-                    <!-- Source Selection Dropdown -->
-                    <div class="relative z-50">
-                        <?php
-                        $sourceLabel = 'Master List';
-                        $sourceIcon = 'fa-users';
-                        $sourceClass = 'bg-white/5 text-gray-400 border border-white/5';
-
-                        if ($source === 'attendance') {
-                            $sourceLabel = 'Attendance Logs';
-                            $sourceIcon = 'fa-id-card';
-                            $sourceClass = 'bg-blue-600/20 text-blue-400 border border-blue-500/50';
-                        } elseif ($source === 'csv') {
-                            $sourceLabel = 'CSV Import';
-                            $sourceIcon = 'fa-file-csv';
-                            $sourceClass = 'bg-emerald-600/20 text-emerald-400 border border-emerald-500/50';
-                        }
-                        ?>
-                        <button onclick="toggleDropdown('sourceDropdown')"
-                            class="px-6 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest transition-allflex items-center gap-2 <?= $sourceClass ?>">
-                            <i class="fas <?= $sourceIcon ?> mr-2"></i>
-                            Source: <?= $sourceLabel ?> <i class="fas fa-chevron-down text-[8px] ml-1"></i>
-                        </button>
-
-                        <div id="sourceDropdown"
-                            class="absolute top-full right-0 mt-2 w-56 glass-card border border-white/10 overflow-hidden hidden animate-fade-in shadow-xl z-[60]">
-                            <a href="javascript:void(0)"
-                                onclick="toggleSource('master'); toggleDropdown('sourceDropdown');"
-                                class="block px-4 py-3 text-[10px] uppercase font-bold text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2 <?= $source === 'master' ? 'text-gold-primary bg-white/5' : '' ?>">
-                                <i class="fas fa-users w-4 text-center"></i> Master List
-                            </a>
-                            <a href="javascript:void(0)"
-                                onclick="toggleSource('attendance'); toggleDropdown('sourceDropdown');"
-                                class="block px-4 py-3 text-[10px] uppercase font-bold text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2 border-t border-white/5 <?= $source === 'attendance' ? 'text-blue-400 bg-white/5' : '' ?>">
-                                <i class="fas fa-id-card w-4 text-center"></i> Attendance Logs
-                            </a>
-                            <a href="javascript:void(0)"
-                                onclick="toggleSource('csv'); toggleDropdown('sourceDropdown');"
-                                class="block px-4 py-3 text-[10px] uppercase font-bold text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2 border-t border-white/5 <?= $source === 'csv' ? 'text-emerald-400 bg-white/5' : '' ?>">
-                                <i class="fas fa-file-csv w-4 text-center"></i> CSV Import
-                            </a>
-                        </div>
-                    </div>
                     <button
                         class="px-6 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest bg-red-950/30 text-red-400 border border-red-900/50 hover:bg-red-600 hover:text-white transition-all"
                         onclick="resetRaffle()">
@@ -463,7 +423,7 @@ if ($wonCount < 0)
                         <div class="glass-card p-10 h-auto overflow-y-auto custom-scroll">
                             <div class="flex justify-between items-center mb-8 border-b border-white/5 pb-4">
                                 <h3 class="text-[10px] font-black uppercase tracking-[0.4em] text-gold-dark">
-                                    Configuration Detai<span onclick="toggleProbabilityMatrix()">l</span>s
+                                    Configuration Details
                                 </h3>
                                 <div class="flex items-center gap-4">
                                     <button type="button"
@@ -513,7 +473,7 @@ if ($wonCount < 0)
                                         class="input-gold w-full" value="1">
                                 </div>
 
-                                <div class="col-span-2 pt-2">
+                                <div class="col-span-2 pt-2 flex justify-between items-center">
                                     <label class="relative inline-flex items-center cursor-pointer group">
                                         <input type="checkbox" name="allow_repeat_wins" id="editRepeat"
                                             class="sr-only peer">
@@ -529,6 +489,10 @@ if ($wonCount < 0)
                                             Authorize Recursive Engagement
                                         </span>
                                     </label>
+                                    <button type="button" onclick="toggleProbabilityMatrix()"
+                                        class="text-[10px] font-black uppercase tracking-widest text-gold-primary border border-gold-primary/30 px-3 py-1 rounded-full hover:bg-gold-primary hover:text-white transition-all">
+                                        <i class="fas fa-sliders-h mr-1"></i> Chances
+                                    </button>
                                 </div>
 
                                 <div class="col-span-2 pt-4 hidden">
